@@ -43,24 +43,27 @@ struct LibraryView: View {
                         if !recents.items.isEmpty {
                             Section {
                                 ForEach(recents.items) { item in
-                                    Button { replay(item) } label: { MediaRow(item: item) }
-                                        .buttonStyle(.plain)
-                                        .listRowBackground(theme.surface)
-                                        // "Remove" forgets the entry; the file stays put.
-                                        .swipeActions {
-                                            Button(role: .destructive) { recents.forget(item) } label: {
-                                                Label("Remove", systemImage: "minus.circle")
-                                            }
+                                    Button { replay(item) } label: {
+                                        FileRow(title: item.title, ext: item.ext,
+                                                detail: item.lastOpened.formatted(.relative(presentation: .named)))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .listRowBackground(theme.surface)
+                                    // "Remove" forgets the entry; the file stays put.
+                                    .swipeActions {
+                                        Button(role: .destructive) { recents.forget(item) } label: {
+                                            Label("Remove", systemImage: "minus.circle")
                                         }
-                                        .swipeActions(edge: .leading) {
-                                            Button { saveToDevice(item) } label: {
-                                                Label("Save to This Device", systemImage: "square.and.arrow.down")
-                                            }
+                                    }
+                                    .swipeActions(edge: .leading) {
+                                        Button { saveToDevice(item) } label: {
+                                            Label("Save to This Device", systemImage: "square.and.arrow.down")
                                         }
-                                        .contextMenu {
-                                            Button("Save to This Device", systemImage: "square.and.arrow.down") { saveToDevice(item) }
-                                            Button("Remove from Recents", systemImage: "minus.circle") { recents.forget(item) }
-                                        }
+                                    }
+                                    .contextMenu {
+                                        Button("Save to This Device", systemImage: "square.and.arrow.down") { saveToDevice(item) }
+                                        Button("Remove from Recents", systemImage: "minus.circle") { recents.forget(item) }
+                                    }
                                 }
                             } header: {
                                 Text("Recent").foregroundStyle(theme.accent.opacity(0.8))
@@ -171,7 +174,8 @@ struct LibraryView: View {
         Section {
             ForEach(library.files) { file in
                 Button { if let item = library.item(for: file) { play(item) } } label: {
-                    LocalRow(file: file)
+                    FileRow(title: file.title, ext: file.ext,
+                            detail: ByteCountFormatter.string(fromByteCount: file.size, countStyle: .file))
                 }
                 .buttonStyle(.plain)
                 .listRowBackground(theme.surface)
@@ -265,17 +269,27 @@ struct LibraryView: View {
     }
 }
 
-private struct MediaRow: View {
-    let item: MediaItem
+/// A row in either list: an icon for the kind of file, its name, and a
+/// line of detail under it (when it was opened, or its size).
+private struct FileRow: View {
+    let title: String
+    let ext: String
+    let detail: String
+
+    private var symbol: String {
+        if Recents.playlistExtensions.contains(ext) { return "list.bullet" }
+        if Recents.audioExtensions.contains(ext) { return "music.note" }
+        return "film"
+    }
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: item.isPlaylist ? "list.bullet" : item.isAudio ? "music.note" : "film")
+            Image(systemName: symbol)
                 .font(.title2)
                 .frame(width: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).lineLimit(2)
-                Text("\(item.ext.uppercased()) · \(item.lastOpened.formatted(.relative(presentation: .named)))")
+                Text(title).lineLimit(2)
+                Text("\(ext.uppercased()) · \(detail)")
                     .font(.caption)
                     // Dimmer than the title, but not .secondary: that fades
                     // to ~60% and drops under readable contrast on ReWatch.
@@ -284,28 +298,6 @@ private struct MediaRow: View {
             Spacer(minLength: 0)
         }
         // The whole row is clickable on the Mac, not just the text.
-        .contentShape(Rectangle())
-        .padding(.vertical, 4)
-    }
-}
-
-private struct LocalRow: View {
-    let file: LocalLibrary.File
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: Recents.audioExtensions.contains(file.ext) ? "music.note"
-                  : Recents.playlistExtensions.contains(file.ext) ? "list.bullet" : "film")
-                .font(.title2)
-                .frame(width: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(file.title).lineLimit(2)
-                Text("\(file.ext.uppercased()) · \(ByteCountFormatter.string(fromByteCount: file.size, countStyle: .file))")
-                    .font(.caption)
-                    .opacity(0.8)
-            }
-            Spacer(minLength: 0)
-        }
         .contentShape(Rectangle())
         .padding(.vertical, 4)
     }

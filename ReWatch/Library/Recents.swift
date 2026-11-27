@@ -19,9 +19,6 @@ struct MediaItem: Identifiable, Hashable, Codable {
     /// kept in Recents, so nothing stays saved in the app.
     var isTemporaryCopy = false
 
-    var isAudio: Bool { Recents.audioExtensions.contains(ext) }
-    var isPlaylist: Bool { Recents.playlistExtensions.contains(ext) }
-
     /// The file's current location, or nil if it's gone.
     func resolve() -> (url: URL, isStale: Bool)? {
         var stale = false
