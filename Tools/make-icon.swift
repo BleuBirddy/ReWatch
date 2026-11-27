@@ -41,11 +41,19 @@ ctx.drawRadialGradient(sky, startCenter: centre, startRadius: 0, endCenter: cent
 // Faint ripples spreading from the eye, like rings on water.
 for (i, r) in [395.0, 430.0, 468.0, 510.0].enumerated() {
     ctx.setStrokeColor(rgb(glow, 0.10 - CGFloat(i) * 0.02)); ctx.setLineWidth(2)
-    ctx.strokeEllipse(in: CGRect(x: 512 - r, y: 512 - r, width: 2 * r, height: 2 * r))
+    ctx.strokeEllipse(in: circle(centre, r))
 }
 
 // ---- Drawing helpers: point lists drawn as tapered strokes ----
 typealias P = CGPoint
+/// The point at angle `a` (radians), `r` away from `c`.
+func polar(_ c: P, _ r: CGFloat, _ a: CGFloat) -> P {
+    P(x: c.x + r * cos(a), y: c.y + r * sin(a))
+}
+/// The square a circle of radius `r` around `c` fits in.
+func circle(_ c: P, _ r: CGFloat) -> CGRect {
+    CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
+}
 func quad(_ a: P, _ c: P, _ b: P, n: Int = 60) -> [P] {
     (0...n).map { i in let t = CGFloat(i) / CGFloat(n), u = 1 - t
         return P(x: u*u*a.x + 2*u*t*c.x + t*t*b.x, y: u*u*a.y + 2*u*t*c.y + t*t*b.y) }
@@ -54,11 +62,10 @@ func quad(_ a: P, _ c: P, _ b: P, n: Int = 60) -> [P] {
 func spiral(center c: P, radius r: CGFloat, from a0: CGFloat, turns: CGFloat, cw: Bool, n: Int = 120) -> [P] {
     (0...n).map { i in let t = CGFloat(i) / CGFloat(n)
         let a = a0 + (cw ? -1 : 1) * t * turns * 2 * .pi, rr = r * (1 - 0.82 * t)
-        return P(x: c.x + rr * cos(a), y: c.y + rr * sin(a)) }
+        return polar(c, rr, a) }
 }
 func arc(center c: P, radius r: CGFloat, from a0: CGFloat, to a1: CGFloat, n: Int = 60) -> [P] {
-    (0...n).map { i in let a = a0 + (a1 - a0) * CGFloat(i) / CGFloat(n)
-        return P(x: c.x + r * cos(a), y: c.y + r * sin(a)) }
+    (0...n).map { i in polar(c, r, a0 + (a1 - a0) * CGFloat(i) / CGFloat(n)) }
 }
 /// Draws a polyline whose width eases from w0 to w1: thin, wispy ends.
 func taper(_ pts: [P], _ w0: CGFloat, _ w1: CGFloat) {
@@ -69,7 +76,6 @@ func taper(_ pts: [P], _ w0: CGFloat, _ w1: CGFloat) {
     }
 }
 
-
 // ---- Stars ----
 /// A four-pointed sparkle with a soft glow.
 func sparkle(_ c: P, _ r: CGFloat) {
@@ -77,7 +83,7 @@ func sparkle(_ c: P, _ r: CGFloat) {
     for i in 0..<8 {
         let a = CGFloat(i) * .pi / 4 + .pi / 2
         let rr = i % 2 == 0 ? r : r * 0.16
-        let pt = P(x: c.x + rr * cos(a), y: c.y + rr * sin(a))
+        let pt = polar(c, rr, a)
         i == 0 ? star.move(to: pt) : star.addLine(to: pt)
     }
     star.closeSubpath()
@@ -92,7 +98,7 @@ for _ in 0..<90 {
     guard d > 390 else { continue }
     let r = 1.2 + random() * 2.4, a = 0.35 + random() * 0.55
     ctx.setFillColor(rgb(glow, a))
-    glowing(6, a) { ctx.fillEllipse(in: CGRect(x: pt.x - r, y: pt.y - r, width: 2 * r, height: 2 * r)) }
+    glowing(6, a) { ctx.fillEllipse(in: circle(pt, r)) }
 }
 // Sparkles, grouped in the corners.
 for (pt, r) in [(P(x: 805, y: 905), 30.0), (P(x: 905, y: 780), 16.0), (P(x: 690, y: 960), 11.0),
@@ -119,9 +125,9 @@ for (blur, a) in [(30.0, 0.9), (10.0, 0.9)] as [(CGFloat, CGFloat)] {
 do {
     // Arrowhead at the end of the arc, pointing along it (anticlockwise).
     let end = a0 + sweep
-    let tip = P(x: 512 + ringR * cos(end + 0.12), y: 512 + ringR * sin(end + 0.12))
-    let back = P(x: 512 + ringR * cos(end - 0.04), y: 512 + ringR * sin(end - 0.04))
-    let out = P(x: back.x + 30 * cos(end), y: back.y + 30 * sin(end))
+    let tip = polar(centre, ringR, end + 0.12)
+    let back = polar(centre, ringR, end - 0.04)
+    let out = polar(back, 30, end)
     let inn = P(x: back.x - 30 * cos(end), y: back.y - 30 * sin(end))
     let head = CGMutablePath(); head.addLines(between: [tip, out, inn]); head.closeSubpath()
     ctx.setFillColor(rgb(glow))
@@ -133,9 +139,9 @@ for i in 0..<36 {
     let rel = (a - a0).truncatingRemainder(dividingBy: 2 * .pi)
     let wrapped = rel < 0 ? rel + 2 * .pi : rel
     guard wrapped < sweep - 0.05 else { continue }
-    let pt = P(x: 512 + (ringR + 22) * cos(a), y: 512 + (ringR + 22) * sin(a))
+    let pt = polar(centre, ringR + 22, a)
     ctx.setFillColor(rgb(glow, 0.75))
-    glowing(8, 0.8) { ctx.fillEllipse(in: CGRect(x: pt.x - 3.5, y: pt.y - 3.5, width: 7, height: 7)) }
+    glowing(8, 0.8) { ctx.fillEllipse(in: circle(pt, 3.5)) }
 }
 
 // ---- Eye ----
@@ -163,7 +169,7 @@ ctx.setLineWidth(36)
 for blur in [60.0, 30.0, 12.0] as [CGFloat] { glowing(blur) { ctx.addPath(eye); ctx.strokePath() } }
 
 // Iris: outer ring, then fine fibres running in toward the pupil.
-let iris = CGRect(x: 512 - 128, y: 512 - 128, width: 256, height: 256)
+let iris = circle(centre, 128)
 ctx.setLineWidth(30)
 for blur in [44.0, 18.0] as [CGFloat] { glowing(blur) { ctx.strokeEllipse(in: iris) } }
 for i in 0..<48 {
@@ -171,13 +177,13 @@ for i in 0..<48 {
     let r0: CGFloat = 76, r1: CGFloat = i % 2 == 0 ? 112 : 100
     ctx.setStrokeColor(rgb(glow, i % 2 == 0 ? 0.85 : 0.5)); ctx.setLineWidth(i % 2 == 0 ? 4 : 2.5)
     glowing(6, 0.6) {
-        ctx.move(to: P(x: 512 + r0 * cos(a), y: 512 + r0 * sin(a)))
-        ctx.addLine(to: P(x: 512 + r1 * cos(a), y: 512 + r1 * sin(a))); ctx.strokePath()
+        ctx.move(to: polar(centre, r0, a))
+        ctx.addLine(to: polar(centre, r1, a)); ctx.strokePath()
     }
 }
 
 // Pupil, with a play triangle cut through it: it's a player, after all.
-let pupil = CGRect(x: 512 - 64, y: 512 - 64, width: 128, height: 128)
+let pupil = circle(centre, 64)
 ctx.setFillColor(rgb(glow))
 for blur in [40.0, 14.0] as [CGFloat] { glowing(blur) { ctx.fillEllipse(in: pupil) } }
 let play = CGMutablePath()
