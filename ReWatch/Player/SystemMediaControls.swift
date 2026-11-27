@@ -79,13 +79,13 @@ final class SystemMediaControls {
         guard self.player === player else { return }
         keepScreenAwake(player.keepsScreenAwake)
         guard Self.current === self else { return }
+        let mediaType: MPNowPlayingInfoMediaType = player.hasVideo ? .video : .audio
         let info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
             MPMediaItemPropertyPlaybackDuration: player.duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: player.position,
             MPNowPlayingInfoPropertyPlaybackRate: player.isPaused ? 0.0 : 1.0,
-            MPNowPlayingInfoPropertyMediaType: (player.hasVideo ? MPNowPlayingInfoMediaType.video
-                                                               : MPNowPlayingInfoMediaType.audio).rawValue,
+            MPNowPlayingInfoPropertyMediaType: mediaType.rawValue,
         ]
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         #if os(macOS)
