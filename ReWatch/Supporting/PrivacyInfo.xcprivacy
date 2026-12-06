@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ReWatch's privacy manifest. Apple reads this at upload: it says what data
+  the app collects (none), whether it tracks (no), and why it uses the
+  system APIs that need a declared reason. The App Store privacy label
+  ("Data Not Collected") must match it.
+
+  Why each API is here (checked 2026-11-25, app code plus MPVKit, whose
+  mpv and FFmpeg code is linked into the app binary):
+  - UserDefaults, CA92.1 (data only this app reads and writes): theme and
+    the recent-files list (Theme.swift, Recents.swift). No app group.
+  - File timestamps:
+    C617.1 (files inside the app's own container): Recents.swift reads
+      modification dates in Documents/Inbox to delete leftover copies.
+    3B52.1 (files the user granted access to): mpv/FFmpeg call stat,
+      fstat and lstat on the media files the user opens in place.
+  - System boot time, 35F9.1 (elapsed time between events in the app):
+    mpv/FFmpeg use mach_absolute_time as their playback clock.
+
+  Not declared, on purpose: fstatfs (Apple's disk space category).
+  Only the linked mpv code calls it, in stream/stream_file.c
+  (check_stream_network), to read the drive TYPE (nfs, smbfs, webdav...)
+  and treat files on network drives as streams. It never reads how much
+  space is free. None of Apple's disk space reasons (85F4.1 show to the
+  user, E174.1 check before writing, 7D9E.1 bug report, B728.1 health
+  research) describes that, so none is claimed. Decided 2026-12-06:
+  upload and see whether Apple flags it (email ITMS-91053). If it does,
+  patch the check out of the mpv build rather than declare a false reason.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+				<string>3B52.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
