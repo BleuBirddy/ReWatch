@@ -203,6 +203,31 @@ final class MPVPlayer: ObservableObject {
         command("seek", String(seconds), "relative")
     }
 
+    /// Call when the video surface changes size (rotation, folding or
+    /// unfolding, split screen, a resized Mac window).
+    ///
+    /// MPVKit's video output reads the surface size once, when a video
+    /// track starts, and never again (its resize hook is not implemented).
+    /// Without this, the picture stayed at the old size after a rotation:
+    /// stretched while paused, small in a corner while playing. Restarting
+    /// the video track makes mpv read the size again; it carries on from
+    /// the same position, and the sound doesn't stop. The same restart
+    /// already happens whenever the app returns from the background.
+    ///
+    /// Waits a moment first, because a rotation or a window drag changes
+    /// the size many times in a row.
+    func surfaceResized() {
+        resizeWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.hasVideo else { return }
+            self.setString("vid", "no")
+            self.setString("vid", "auto")
+        }
+        resizeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
+    }
+    private var resizeWork: DispatchWorkItem?
+
     /// Next subtitle / audio track, the same as pressing j / # in mpv.
     /// The "osd-msg" prefix makes mpv print the new track's name on the
     /// video, so there's no track menu to build.

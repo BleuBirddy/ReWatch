@@ -26,7 +26,7 @@ struct PlayerView: View {
             // the theme colour when there is only sound to show.
             (player.hasVideo ? Color.black : theme.background).ignoresSafeArea()
 
-            VideoSurface(layer: player.layer)
+            VideoSurface(layer: player.layer) { player.surfaceResized() }
                 .ignoresSafeArea()
                 // Its black backing would cover the theme colour for audio.
                 // Hidden, not removed, so mpv keeps its drawing surface.
@@ -234,15 +234,20 @@ struct PlayerView: View {
 #if os(iOS)
 private struct VideoSurface: UIViewRepresentable {
     let layer: CALayer
+    /// Called when the surface changes size (rotation, fold, split screen).
+    let onResize: () -> Void
 
-    func makeUIView(context: Context) -> LayerHostView { LayerHostView(hosted: layer) }
+    func makeUIView(context: Context) -> LayerHostView { LayerHostView(hosted: layer, onResize: onResize) }
     func updateUIView(_ view: LayerHostView, context: Context) {}
 
     final class LayerHostView: UIView {
         private let hosted: CALayer
+        private let onResize: () -> Void
+        private var lastSize = CGSize.zero
 
-        init(hosted: CALayer) {
+        init(hosted: CALayer, onResize: @escaping () -> Void) {
             self.hosted = hosted
+            self.onResize = onResize
             super.init(frame: .zero)
             backgroundColor = .black
             layer.addSublayer(hosted)
@@ -255,23 +260,37 @@ private struct VideoSurface: UIViewRepresentable {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             hosted.frame = bounds
-            hosted.contentsScale = window?.screen.nativeScale ?? traitCollection.displayScale
+            let scale = window?.screen.nativeScale ?? traitCollection.displayScale
+            hosted.contentsScale = scale
+            // The layer's pixel size stops following its frame once the
+            // renderer has set it, so set it here; mpv reads it when the
+            // video track restarts (MPVPlayer.surfaceResized).
+            (hosted as? CAMetalLayer)?.drawableSize = CGSize(width: bounds.width * scale, height: bounds.height * scale)
             CATransaction.commit()
+            if bounds.size != lastSize {
+                lastSize = bounds.size
+                onResize()
+            }
         }
     }
 }
 #else
 private struct VideoSurface: NSViewRepresentable {
     let layer: CALayer
+    /// Called when the surface changes size (window resize, full screen).
+    let onResize: () -> Void
 
-    func makeNSView(context: Context) -> LayerHostView { LayerHostView(hosted: layer) }
+    func makeNSView(context: Context) -> LayerHostView { LayerHostView(hosted: layer, onResize: onResize) }
     func updateNSView(_ view: LayerHostView, context: Context) {}
 
     final class LayerHostView: NSView {
         private let hosted: CALayer
+        private let onResize: () -> Void
+        private var lastSize = CGSize.zero
 
-        init(hosted: CALayer) {
+        init(hosted: CALayer, onResize: @escaping () -> Void) {
             self.hosted = hosted
+            self.onResize = onResize
             super.init(frame: .zero)
             // AppKit views have no layer until asked for one.
             wantsLayer = true
@@ -286,8 +305,15 @@ private struct VideoSurface: NSViewRepresentable {
             CATransaction.setDisableActions(true)
             hosted.frame = bounds
             // Retina vs. non-Retina, and it changes if the window moves screens.
-            hosted.contentsScale = window?.backingScaleFactor ?? 2
+            let scale = window?.backingScaleFactor ?? 2
+            hosted.contentsScale = scale
+            // See the iOS version above: mpv reads this on a track restart.
+            (hosted as? CAMetalLayer)?.drawableSize = CGSize(width: bounds.width * scale, height: bounds.height * scale)
             CATransaction.commit()
+            if bounds.size != lastSize {
+                lastSize = bounds.size
+                onResize()
+            }
         }
 
         override func viewDidChangeBackingProperties() {
