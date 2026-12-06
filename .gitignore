@@ -11,3 +11,7 @@ build/
 
 # Built by Tools/build-ffmpeg.sh (hundreds of MB)
 Packages/MPVKit/Frameworks/
+
+# App Store assets: keep the big downloads and working captures out of git
+AppStore/media/
+AppStore/raw/
