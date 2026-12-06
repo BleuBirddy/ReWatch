@@ -88,13 +88,9 @@ Tools/make-mac-icons.sh
 
 **Submitted to App Store review on December 6, 2026** (version 0.1.0). Not yet approved or released. The listing text, screenshots and previews that went with it are in `AppStore/`.
 
-Early. On the iPhone simulator, all four formats play, and resume, track switching, themes, background audio and Recents work. On a Mac, a 1080p video plays and resumes after quitting, and a sample of every listed format except `.f4f` plays.
+Tested on a real iPhone, iPad and Mac by its developer, as well as in the iOS Simulator and by the automated tests in `ReWatchTests/`.
 
-Standalone `.dts`, `.thd`, `.wv` and `.mxf` files and Theora video play on the Mac and the iPhone simulator with ReWatch's own FFmpeg build (see Building).
-
-Not done yet:
-- Testing on a real iPhone
-- Lock-screen and Control Center playback controls
+Standalone `.dts`, `.thd`, `.wv` and `.mxf` files and Theora video play with ReWatch's own FFmpeg build (see Building).
 
 ## Credits
 
