@@ -107,6 +107,7 @@ Attribution 3.0 (peach.blender.org, durian.blender.org).
 - `screenshots/Mac/`: 1280x800 (2)
 - `previews/iPhone-6.9-preview.mp4`: 886x1920, 24 s
 - `previews/iPad-13-preview.mp4`: 1200x1600, 23.5 s
+- `previews/iPad-13-promo-landscape.mp4`: 1600x1200 landscape, 28.8 s. The promo cut: filmed on the iPad simulator, with captions, dissolves, the Sintel score and an end card. Built by `tools/make-promo.py` from the takes in `raw/promo`.
 - `media/demo/`: the demo files shown, cut from the Blender originals in `media/dl-*`
 - `tools/`, `seed-sim.sh`, `set-resume.sh`: how the shots and previews were made
 - `raw/`: working captures and recordings; safe to delete
