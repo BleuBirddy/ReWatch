@@ -1,5 +1,9 @@
 # ReWatch: App Store listing text
 
+**Status: submitted for App Review on December 6, 2026** (version 0.1.0).
+Waiting on Apple. If they ask for changes, note what they said and what was
+changed here.
+
 Paste these into App Store Connect. The character limits in brackets are
 from memory, not checked against Apple's page today: App Store Connect
 shows the real limit under each field as you type.
