@@ -68,9 +68,9 @@ https://github.com/BleuBirddy/ReWatch
 
 - Data collection: "Data Not Collected". This matches the app's privacy
   manifest (`ReWatch/Supporting/PrivacyInfo.xcprivacy`).
-- Privacy Policy URL: App Store Connect requires one. ReWatch doesn't have
-  a page yet. Your Koios policy page is about Koios, so it can't be reused
-  as it is.
+- Privacy Policy URL: https://bleubirddy.github.io/rewatch-privacy/
+  (repo BleuBirddy/rewatch-privacy; the text is also in `PrivacyPolicy.md`
+  here). The same link is in the app, on the info screen.
 
 ## Age rating
 

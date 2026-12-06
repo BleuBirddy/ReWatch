@@ -20,6 +20,10 @@ struct ThirdPartyLibrary: Identifiable {
 enum Licenses {
     static let noticesURL = URL(string: "https://github.com/BleuBirddy/ReWatch/blob/main/THIRD-PARTY-NOTICES.md")!
     static let sourceURL = URL(string: "https://github.com/BleuBirddy/ReWatch")!
+    /// The published policy (repo BleuBirddy/rewatch-privacy, GitHub Pages).
+    /// App Review expects it to be reachable from inside the app as well as
+    /// from the App Store page. Its text is kept in AppStore/PrivacyPolicy.md.
+    static let privacyURL = URL(string: "https://bleubirddy.github.io/rewatch-privacy/")!
 
     // FreeType's licence asks for exactly this credit in the documentation.
     static let freeTypeCredit = "Portions of this software are copyright © 2026 The FreeType Project (www.freetype.org). All rights reserved."
@@ -88,6 +92,14 @@ struct LicensesView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Text("ReWatch collects no data. There is no account, no ads and no tracking, and your files stay on your device.")
+                    Link("Privacy Policy", destination: Licenses.privacyURL)
+                } header: {
+                    Text("Privacy").foregroundStyle(theme.accent.opacity(0.8))
+                }
+                .listRowBackground(theme.surface)
+
                 Section {
                     Text("ReWatch is free software under the MIT licence. It is built on the libraries below, which keep their own licences. For the LGPL ones you can get their source code, and rebuild ReWatch with your own changed version of them.")
                     Link("How to get the source and rebuild", destination: Licenses.noticesURL)
