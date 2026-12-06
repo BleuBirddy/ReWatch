@@ -101,7 +101,8 @@ Attribution 3.0 (peach.blender.org, durian.blender.org).
 
 ## What's in this folder
 
-- `screenshots/iPhone-6.9/`: 1320x2868 portrait (5) and 2868x1320 landscape (2)
+- `screenshots/iPhone-6.3/`: 1206x2622 portrait (5) and 2622x1206 landscape (2). This is the size App Store Connect's iPhone 6.1"/6.3" slot asks for; captured on the iPhone 18 Pro simulator.
+- `screenshots/iPhone-6.9/`: 1320x2868 portrait (5) and 2868x1320 landscape (2) For the 6.9" slot.
 - `screenshots/iPad-13/`: 2064x2752 (6)
 - `screenshots/iPhone-Duo-inner/`: 2853x2007, the Duo's inner screen (6)
 - `screenshots/Mac/`: 1280x800 (2)
