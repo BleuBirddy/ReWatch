@@ -8,11 +8,11 @@ A media player for iPhone, iPad and Mac, built on [mpv](https://mpv.io). It play
 
 **Audio:** `.aac` `.ac3` `.dts` `.eac3` `.flac` `.m4a` `.mka` `.mp3` `.ogg` `.opus` `.thd` (Dolby TrueHD) `.wav` `.wma` `.wv` (WavPack)
 
-**Playlists:** `.m3u` (each entry must be a file ReWatch can read or, on iPhone, a web link)
+**Playlists:** `.m3u` (each entry must be a file ReWatch can read; web addresses are not played)
 
 MKV and other containers can carry several audio and subtitle tracks, including DTS and Dolby TrueHD sound.
 
-No account, no ads, no tracking. ReWatch never uploads your files. It reads them in place, and only keeps a copy of the ones you choose to import.
+No account, no ads, no tracking, and no network use: the player is locked to local files. ReWatch never uploads your files. It reads them in place, and only keeps a copy of the ones you choose to import.
 
 ## Features
 

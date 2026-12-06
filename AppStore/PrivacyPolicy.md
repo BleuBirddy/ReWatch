@@ -30,9 +30,9 @@ While something is playing, ReWatch gives its name and playing time to your devi
 
 ## When something goes online
 
-ReWatch sends none of your data over the internet on its own. This is the one case where your device contacts the internet because of a file you open:
+Nothing does. ReWatch plays files that are on your device or on a drive connected to it, and the player is set so that it cannot open web addresses. If a playlist or a file lists a web address, ReWatch does not contact it; that entry simply does not play.
 
-- **Playlists and files that point to the web.** A playlist (.m3u) can list web addresses instead of files. So can a file that is named like a video or song but is really a playlist. When you open one, your device contacts those addresses to play what they point to. The websites can see your IP address and the usual details of a web request, and their own privacy policies apply. Ordinary video and audio files play without contacting anything.
+The only links are ones you tap yourself on the Licenses screen (this policy, the source code), which open in your browser.
 
 ReWatch has no sharing or upload feature of its own. On iPhone and iPad, files you imported also show in the Files app under ReWatch, where you can move, copy or share them yourself.
 

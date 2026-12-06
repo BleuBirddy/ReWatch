@@ -64,9 +64,11 @@ struct PlayerView: View {
                 openError = "ReWatch can't find \u{201C}\(item.title)\u{201D}. If it's on a USB drive, plug it back in and try again."
                 return
             }
-            if item.isTemporaryCopy {
-                // An Inbox copy iOS made for this one viewing: delete it
-                // once mpv has let go of it, so nothing stays in the app.
+            // An Inbox copy iOS made for this one viewing: delete it once
+            // mpv has let go of it, so nothing stays in the app. Checked
+            // again here against the real folder, not just the saved flag:
+            // deleting is the one thing that must never hit the wrong file.
+            if item.isTemporaryCopy, Recents.isInAppInbox(url) {
                 player.onClosed = { try? FileManager.default.removeItem(at: url) }
             }
             player.load(url, title: item.title)

@@ -128,6 +128,31 @@ final class MPVPlayer: ObservableObject {
         try? FileManager.default.createDirectory(at: watchLaterFolder, withIntermediateDirectories: true)
         setOption("watch-later-dir", watchLaterFolder.path)
         setOption("ignore-path-in-watch-later-config", "yes")
+        // ReWatch plays local files only, so mpv is kept off the network.
+        // Without these, a playlist (or a file merely named like a video
+        // that is really a playlist) could make the device contact any
+        // address it listed, which gives away the person's IP address and
+        // when they opened the file; and https addresses were fetched
+        // without checking the server's certificate. Found in the
+        // 2026-12-06 security review; MPVPlayerTests has the proof.
+        //
+        // - protocol_whitelist=file, twice: FFmpeg does all of mpv's network
+        //   reading here, and may now open local files and nothing else.
+        //   "stream" covers addresses mpv opens itself (playlist entries);
+        //   "demuxer" covers ones a file format pulls in while being read
+        //   (the segments of an HLS stream description, for example).
+        // - tls-verify=yes: if a network path is ever opened up again,
+        //   certificates get checked. mpv's default is no.
+        // Not used: access-references=no. It sounds right but also stops
+        // playlists of local files from playing (tested).
+        setOption("stream-lavf-o", "protocol_whitelist=file")
+        setOption("demuxer-lavf-o", "protocol_whitelist=file")
+        setOption("tls-verify", "yes")
+        // No scripts and no yt-dlp lookups. On iOS mpv has no script engine
+        // at all; the Mac build carries Lua, so say it outright. These two
+        // don't exist in every build, so a refusal is not an error.
+        mpv_set_option_string(mpv, "load-scripts", "no")
+        mpv_set_option_string(mpv, "ytdl", "no")
         #if DEBUG
         mpv_request_log_messages(mpv, "warn")
         #endif

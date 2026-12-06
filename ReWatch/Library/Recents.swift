@@ -144,11 +144,33 @@ final class Recents: ObservableObject {
                                                 includingResourceValuesForKeys: nil, relativeTo: nil)
             return MediaItem(title: url.deletingPathExtension().lastPathComponent, ext: ext, path: url.path,
                              bookmark: bookmark, lastOpened: .now,
-                             isTemporaryCopy: url.path.contains("/Documents/Inbox/"))
+                             isTemporaryCopy: Self.isInAppInbox(url))
         } catch {
             lastError = "Couldn't open \(url.lastPathComponent): \(error.localizedDescription)"
             return nil
         }
+    }
+
+    /// ReWatch's own Inbox folder, where iOS drops copies of files that
+    /// other apps hand over.
+    nonisolated static var appInbox: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Inbox", isDirectory: true)
+    }
+
+    /// True only for a file inside ReWatch's own Inbox. The player deletes
+    /// such copies when it closes, so this must never be true for anything
+    /// else. It used to test whether the path merely contained
+    /// "/Documents/Inbox/", which also matched a person's own file in any
+    /// folder with that name (in iCloud Drive, say), and that file was then
+    /// deleted after playing. Found in the 2026-12-06 security review.
+    ///
+    /// Symlinks are resolved on both sides first, because iOS reports the
+    /// same folder as /var/... or /private/var/... depending on who asks.
+    nonisolated static func isInAppInbox(_ url: URL, inbox: URL = Recents.appInbox) -> Bool {
+        let folder = inbox.resolvingSymlinksInPath().standardizedFileURL.path
+        let file = url.resolvingSymlinksInPath().standardizedFileURL.path
+        return file.hasPrefix(folder.hasSuffix("/") ? folder : folder + "/")
     }
 
     private func remember(_ item: MediaItem) {
@@ -176,8 +198,7 @@ final class Recents: ObservableObject {
     /// copies over an hour old: when iOS launches ReWatch to open a file,
     /// this runs before the file is handed over, and must not delete it.
     private func removeLeftoverInboxCopies() {
-        let inbox = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Inbox")
+        let inbox = Self.appInbox
         let files = (try? FileManager.default.contentsOfDirectory(
             at: inbox, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         let cutoff = Date.now.addingTimeInterval(-3600)
