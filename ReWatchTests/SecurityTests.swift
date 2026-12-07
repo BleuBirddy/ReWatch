@@ -48,19 +48,17 @@ final class SecurityTests: XCTestCase {
 
     // MARK: Opening a file must not make the device contact the network
 
-    /// The other side of the lock-down: a playlist of files on the device
-    /// must still play. (access-references=no, tried first, broke this.)
-    func testAPlaylistOfLocalFilesStillPlays() async throws {
-        let tiny = Bundle(for: Self.self).url(forResource: "tiny", withExtension: "mp4")!
-        try FileManager.default.copyItem(at: tiny, to: root.appendingPathComponent("tiny.mp4"))
-        let list = root.appendingPathComponent("local.m3u")
-        try Data("#EXTM3U\ntiny.mp4\n".utf8).write(to: list)
+    /// Playlists are not a file type ReWatch offers to open or import.
+    func testPlaylistsAreNotAnAcceptedFileType() async throws {
+        XCTAssertFalse(Recents.supportedExtensions.contains("m3u"))
+        XCTAssertFalse(Recents.supportedExtensions.contains("m3u8"))
 
-        let player = MPVPlayer(headless: true, watchLaterFolder: root.appendingPathComponent("watch_later"))
-        player.load(list, title: "local")
-        try await waitUntil("the playlist's file loads") { player.duration > 0 }
-        XCTAssertNil(player.failure)
-        player.shutdown()
+        let library = LocalLibrary(folder: root.appendingPathComponent("library", isDirectory: true))
+        let list = root.appendingPathComponent("list.m3u")
+        try Data("#EXTM3U\nsomething.mp4\n".utf8).write(to: list)
+        library.importFiles([list])
+        XCTAssertNotNil(library.lastError)
+        XCTAssertTrue(library.files.isEmpty)
     }
 
     /// Counts connections to a port on this machine. If mpv tries to fetch

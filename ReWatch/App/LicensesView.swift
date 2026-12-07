@@ -29,7 +29,7 @@ enum Licenses {
     static let freeTypeCredit = "Portions of this software are copyright © 2026 The FreeType Project (www.freetype.org). All rights reserved."
 
     static let libraries: [ThirdPartyLibrary] = [
-        .init(name: "FFmpeg", version: "n9.0.2 (with ReWatch's added formats)", licence: "LGPL 3.0 or later",
+        .init(name: "FFmpeg", version: "n9.0.2 (ReWatch's own build: local files only)", licence: "LGPL 3.0 or later",
               source: "https://github.com/FFmpeg/FFmpeg/tree/n9.0.2", texts: ["FFmpeg", "LGPL-3.0", "GPL-3.0"]),
         .init(name: "mpv (libmpv)", version: "0.41.0", licence: "LGPL 2.1 or later",
               source: "https://github.com/mpv-player/mpv/tree/v0.41.0", texts: ["mpv", "LGPL-2.1"]),
@@ -41,12 +41,6 @@ enum Licenses {
               source: "https://code.videolan.org/videolan/libbluray", texts: ["LGPL-2.1"]),
         .init(name: "FriBidi", version: "1.0.16", licence: "LGPL 2.1 or later",
               source: "https://github.com/fribidi/fribidi", texts: ["LGPL-2.1"]),
-        .init(name: "GnuTLS", version: "3.8.11", licence: "LGPL 2.1 or later",
-              source: "https://gitlab.com/gnutls/gnutls", texts: ["LGPL-2.1"]),
-        .init(name: "Nettle", version: "3.10", licence: "LGPL 3.0 (chosen from LGPL 3.0 or GPL 2.0)",
-              source: "https://git.lysator.liu.se/nettle/nettle", texts: ["LGPL-3.0", "GPL-3.0"]),
-        .init(name: "GMP", version: "6.2.1", licence: "LGPL 3.0 (chosen from LGPL 3.0 or GPL 2.0)",
-              source: "https://gmplib.org", texts: ["LGPL-3.0", "GPL-3.0"]),
         .init(name: "uchardet", version: "0.0.8", licence: "MPL 1.1",
               source: "https://gitlab.freedesktop.org/uchardet/uchardet", texts: ["uchardet"]),
         .init(name: "libass", version: "0.17.5", licence: "ISC",
@@ -69,8 +63,6 @@ enum Licenses {
               source: "https://github.com/KhronosGroup/MoltenVK", texts: ["Apache-2.0"]),
         .init(name: "shaderc, glslang and SPIRV-Tools", version: "2023.8.1", licence: "Apache 2.0, and BSD/MIT for parts of glslang",
               source: "https://github.com/google/shaderc", texts: ["Apache-2.0", "glslang"]),
-        .init(name: "OpenSSL", version: "3.3.5", licence: "Apache 2.0",
-              source: "https://github.com/openssl/openssl", texts: ["Apache-2.0"]),
         .init(name: "LuaJIT (Mac only)", version: "2.1", licence: "MIT",
               source: "https://luajit.org", texts: ["LuaJIT"]),
     ]

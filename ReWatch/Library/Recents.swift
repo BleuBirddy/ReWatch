@@ -20,7 +20,6 @@ struct MediaItem: Identifiable, Hashable, Codable {
     var isTemporaryCopy = false
 
     var isAudio: Bool { Recents.audioExtensions.contains(ext) }
-    var isPlaylist: Bool { Recents.playlistExtensions.contains(ext) }
 
     /// The file's current location, or nil if it's gone.
     func resolve() -> (url: URL, isStale: Bool)? {
@@ -50,11 +49,11 @@ final class Recents: ObservableObject {
         "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mxf", "ogm", "ogv", "ps",
         "ts", "vob", "webm", "wmv",
     ]
-    /// Playlists: mpv plays each entry in turn. Entries must be web links
-    /// or files ReWatch is allowed to read (see README).
-    nonisolated static let playlistExtensions: Set<String> = ["m3u"]
+    // No playlists (.m3u). ReWatch opened them until 2026-12-07; a playlist
+    // is a list of addresses, which is how streaming apps are fed, and a
+    // player for local files has no need of it.
     nonisolated static var supportedExtensions: Set<String> {
-        audioExtensions.union(videoExtensions).union(playlistExtensions)
+        audioExtensions.union(videoExtensions)
     }
 
     /// Types the Open panel lets you pick, one per extension. Types the

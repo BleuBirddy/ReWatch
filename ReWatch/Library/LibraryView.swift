@@ -270,7 +270,7 @@ private struct MediaRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: item.isPlaylist ? "list.bullet" : item.isAudio ? "music.note" : "film")
+            Image(systemName: item.isAudio ? "music.note" : "film")
                 .font(.title2)
                 .frame(width: 36)
             VStack(alignment: .leading, spacing: 2) {
@@ -294,8 +294,7 @@ private struct LocalRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: Recents.audioExtensions.contains(file.ext) ? "music.note"
-                  : Recents.playlistExtensions.contains(file.ext) ? "list.bullet" : "film")
+            Image(systemName: Recents.audioExtensions.contains(file.ext) ? "music.note" : "film")
                 .font(.title2)
                 .frame(width: 36)
             VStack(alignment: .leading, spacing: 2) {

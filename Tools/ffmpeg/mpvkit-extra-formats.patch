@@ -1,12 +1,23 @@
 ReWatch's change to MPVKit's build script (Sources/BuildScripts/
-XCFrameworkBuild/main.swift, MPVKit 1.1.0-n9.0.2). Adds FFmpeg's dts,
-truehd, wv and mxf demuxers and wavpack and theora decoders, and stops the
-build after FFmpeg. Applied by Tools/build-ffmpeg.sh with `git apply`, which
-skips this text. Like MPVKit, this patch is under the GNU LGPL version 3
-(Packages/MPVKit/LICENSE), not ReWatch's MIT licence.
+XCFrameworkBuild/main.swift, MPVKit 1.1.0-n9.0.2). Applied by
+Tools/build-ffmpeg.sh with `git apply`, which skips this text. Like MPVKit,
+this patch is under the GNU LGPL version 3 (Packages/MPVKit/LICENSE), not
+ReWatch's MIT licence.
+
+What it changes in the FFmpeg build:
+- Adds the dts, truehd, wv and mxf demuxers and the wavpack and theora
+  decoders (standalone DTS, Dolby TrueHD, WavPack, MXF, Theora).
+- Removes everything ReWatch does not use, so none of it is in the app:
+  all networking (--disable-network, no gnutls), every protocol except
+  reading a local file, every encoder and muxer, and the streaming
+  demuxers (dash, hls, live_flv, rtsp, rtp, webm_dash_manifest, concat).
+  ReWatch plays local files only. App Review rejected the first
+  submission (guideline 5.6, 2026-12-07) for features that appeared
+  hidden; a player carrying an unused streaming stack fits that.
+- Stops the build after FFmpeg (libmpv stays MPVKit's prebuilt one).
 
 diff --git a/Sources/BuildScripts/XCFrameworkBuild/main.swift b/Sources/BuildScripts/XCFrameworkBuild/main.swift
-index eaccafb..d16212c 100644
+index eaccafb..fa87ea4 100644
 --- a/Sources/BuildScripts/XCFrameworkBuild/main.swift
 +++ b/Sources/BuildScripts/XCFrameworkBuild/main.swift
 @@ -33,10 +33,11 @@ do {
@@ -25,16 +36,82 @@ index eaccafb..d16212c 100644
  } catch {
      print(error.localizedDescription)
      exit(1)
-@@ -706,6 +707,8 @@ private class BuildFFMPEG: BaseBuild {
-         "--enable-demuxer=ogg", "--enable-demuxer=rm", "--enable-demuxer=rtsp", "--enable-demuxer=rtp",
+@@ -617,7 +618,8 @@ private class BuildFFMPEG: BaseBuild {
+         // FFmpeg n9.0 removed --enable-libshaderc/--enable-libglslang (commit 062de19).
+         // Vulkan shaders are now compiled at build time via glslc (spirv_compiler),
+         // so don't pass libshaderc to FFmpeg. libshaderc is still built for libplacebo/mpv.
+-        var dependencyLibrary = [Library.gmp, .gnutls, .libfreetype, .libharfbuzz, .libfribidi, .libass, .vulkan, .lcms2, .libplacebo, .libdav1d, .libuavs3d]
++        // ReWatch: gmp and gnutls (TLS for https) are not given to FFmpeg.
++        var dependencyLibrary = [Library.libfreetype, .libharfbuzz, .libfribidi, .libass, .vulkan, .lcms2, .libplacebo, .libdav1d, .libuavs3d]
+         if BaseBuild.options.enableGPL {
+             dependencyLibrary += [.libsmbclient]
+         }
+@@ -657,13 +659,15 @@ private class BuildFFMPEG: BaseBuild {
+         "--disable-armv5te", "--disable-armv6", "--disable-armv6t2",
+         "--disable-bzlib", "--disable-gray", "--disable-iconv", "--disable-linux-perf",
+         "--disable-shared", "--disable-small", "--disable-symver", "--disable-xlib",
+-        "--enable-cross-compile", "--enable-libxml2",
++        "--enable-cross-compile",
+         "--enable-optimizations", "--enable-pic", "--enable-runtime-cpudetect", "--enable-static", "--enable-thumb", "--enable-version3",
+         "--pkg-config-flags=--static",
+         // Documentation options:
+         "--disable-doc", "--disable-htmlpages", "--disable-manpages", "--disable-podpages", "--disable-txtpages",
+         // Component options:
+-        "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-network", "--enable-swresample", "--enable-swscale",
++        // ReWatch: no networking at all. ReWatch plays local files only, and
++        // App Review reads unused streaming code as a hidden feature.
++        "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--disable-network", "--enable-swresample", "--enable-swscale",
+         "--disable-devices", "--disable-outdevs", "--disable-indevs",
+         // ,"--disable-pthreads"
+         // ,"--disable-w32threads"
+@@ -680,32 +684,34 @@ private class BuildFFMPEG: BaseBuild {
+         // Individual component options:
+         // ,"--disable-everything"
+         // ./configure --list-muxers
++        // ReWatch: no muxers and no encoders. They write and convert media;
++        // ReWatch only plays it.
+         "--disable-muxers",
+-        "--enable-muxer=flac", "--enable-muxer=dash", "--enable-muxer=hevc",
+-        "--enable-muxer=m4v", "--enable-muxer=matroska", "--enable-muxer=mov", "--enable-muxer=mp4",
+-        "--enable-muxer=mpegts", "--enable-muxer=webm*",
+         // ./configure --list-encoders
+         "--disable-encoders",
+-        "--enable-encoder=aac", "--enable-encoder=alac", "--enable-encoder=flac", "--enable-encoder=pcm*",
+-        "--enable-encoder=movtext", "--enable-encoder=mpeg4", "--enable-encoder=h264_videotoolbox",
+-        "--enable-encoder=hevc_videotoolbox", "--enable-encoder=prores", "--enable-encoder=prores_videotoolbox",
+         // ./configure --list-protocols
+-        "--enable-protocols",
++        // ReWatch: the only protocol is reading a local file (was: all of
++        // them, including http, rtmp, rtsp, udp and ftp).
++        "--disable-protocols", "--enable-protocol=file",
+         // ./configure --list-demuxers
+         // 用所有的demuxers的话，那avformat就会达到8MB了，指定的话，那就只要4MB。
+         "--disable-demuxers",
+         "--enable-demuxer=aac", "--enable-demuxer=ac3", "--enable-demuxer=aiff", "--enable-demuxer=amr",
+         "--enable-demuxer=ape", "--enable-demuxer=asf", "--enable-demuxer=ass", "--enable-demuxer=av1",
+-        "--enable-demuxer=avi", "--enable-demuxer=caf", "--enable-demuxer=concat",
+-        "--enable-demuxer=dash", "--enable-demuxer=data", "--enable-demuxer=dv",
++        "--enable-demuxer=avi", "--enable-demuxer=caf",
++        "--enable-demuxer=data", "--enable-demuxer=dv",
+         "--enable-demuxer=eac3",
+         "--enable-demuxer=flac", "--enable-demuxer=flv", "--enable-demuxer=h264", "--enable-demuxer=hevc",
+-        "--enable-demuxer=hls", "--enable-demuxer=live_flv", "--enable-demuxer=loas", "--enable-demuxer=m4v",
++        // ReWatch: the streaming readers (dash, hls, live_flv, rtsp, rtp,
++        // webm_dash_manifest) and concat are left out.
++        "--enable-demuxer=loas", "--enable-demuxer=m4v",
+         // matroska=mkv,mka,mks,mk3d
+         "--enable-demuxer=matroska", "--enable-demuxer=mov", "--enable-demuxer=mp3", "--enable-demuxer=mpeg*",
+-        "--enable-demuxer=ogg", "--enable-demuxer=rm", "--enable-demuxer=rtsp", "--enable-demuxer=rtp",
++        "--enable-demuxer=ogg", "--enable-demuxer=rm",
          "--enable-demuxer=srt", "--enable-demuxer=webvtt",
-         "--enable-demuxer=vc1", "--enable-demuxer=wav", "--enable-demuxer=webm_dash_manifest",
+-        "--enable-demuxer=vc1", "--enable-demuxer=wav", "--enable-demuxer=webm_dash_manifest",
++        "--enable-demuxer=vc1", "--enable-demuxer=wav",
 +        // ReWatch: standalone DTS, Dolby TrueHD, WavPack and MXF files.
 +        "--enable-demuxer=dts", "--enable-demuxer=truehd", "--enable-demuxer=wv", "--enable-demuxer=mxf",
          // ./configure --list-bsfs
          "--enable-bsfs",
          // ./configure --list-decoders
-@@ -733,6 +736,9 @@ private class BuildFFMPEG: BaseBuild {
+@@ -733,6 +739,9 @@ private class BuildFFMPEG: BaseBuild {
          "--enable-decoder=mp1*", "--enable-decoder=mp2*", "--enable-decoder=mp3*", "--enable-decoder=opus",
          "--enable-decoder=pcm*",
          "--enable-decoder=truehd", "--enable-decoder=tta", "--enable-decoder=vorbis", "--enable-decoder=wma*",

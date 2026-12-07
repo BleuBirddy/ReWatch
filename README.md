@@ -8,8 +8,6 @@ A media player for iPhone, iPad and Mac, built on [mpv](https://mpv.io). It play
 
 **Audio:** `.aac` `.ac3` `.dts` `.eac3` `.flac` `.m4a` `.mka` `.mp3` `.ogg` `.opus` `.thd` (Dolby TrueHD) `.wav` `.wma` `.wv` (WavPack)
 
-**Playlists:** `.m3u` (each entry must be a file ReWatch can read; web addresses are not played)
-
 MKV and other containers can carry several audio and subtitle tracks, including DTS and Dolby TrueHD sound.
 
 No account, no ads, no tracking, and no network use: the player is locked to local files. ReWatch never uploads your files. It reads them in place, and only keeps a copy of the ones you choose to import.
@@ -66,7 +64,7 @@ ReWatch/
   Supporting/   Info.plist (generated from project.yml), Mac sandbox entitlements
 Packages/MPVKit/  ReWatch's copy of MPVKit's package, using the FFmpeg built below
 Tools/
-  build-ffmpeg.sh      Builds FFmpeg with the extra formats into Packages/MPVKit/Frameworks
+  build-ffmpeg.sh      Builds ReWatch's FFmpeg (extra formats, no networking) into Packages/MPVKit/Frameworks
   ffmpeg/              The patch for MPVKit's build scripts
   make-icon.swift      Draws the app icon (iOS and Mac versions)
   make-mac-icons.sh    Cuts the Mac icon sizes
@@ -86,16 +84,26 @@ Tools/make-mac-icons.sh
 
 ## Status
 
-**Submitted to App Store review on December 6, 2026** (version 0.1.0). Not yet approved or released. The listing text, screenshots and previews that went with it are in `AppStore/`.
+**Not yet released.** Submitted to App Store review on December 6, 2026 (version 0.1.0) and sent back on December 7 under guideline 5.6, without Apple naming a feature. In answer, everything a local-file player does not need was taken out of the build (see **What is left out on purpose** below) and `.m3u` playlists were dropped. The listing text, screenshots and previews are in `AppStore/`.
 
 Tested on a real iPhone, iPad and Mac by its developer, as well as in the iOS Simulator and by the automated tests in `ReWatchTests/`.
 
 Standalone `.dts`, `.thd`, `.wv` and `.mxf` files and Theora video play with ReWatch's own FFmpeg build (see Building).
 
+## What is left out on purpose
+
+ReWatch only plays files that are already on your device or a drive, so its FFmpeg is built without the parts that do anything else:
+
+- **No networking.** FFmpeg is built with `--disable-network` and only the `file` protocol. There is no HTTP, HTTPS, RTSP, RTMP or UDP code in the app, and no TLS library.
+- **No streaming playlists.** The HLS, DASH and RTSP readers are not built, and ReWatch does not open `.m3u` files.
+- **No recording or converting.** FFmpeg is built with no encoders and no muxers, so the app cannot write media files.
+
+libmpv itself is MPVKit's unmodified prebuilt library. It still contains the names of mpv features ReWatch turns off or cannot use (for example its `ytdl` and `stream-record` options); ReWatch switches them off, and streaming and recording have no FFmpeg code left to run on.
+
 ## Credits
 
 - [mpv](https://mpv.io) and [FFmpeg](https://ffmpeg.org) do the actual playback.
-- [MPVKit](https://github.com/mpvkit/MPVKit) packages them for Apple platforms. ReWatch uses its LGPL build, with FFmpeg rebuilt to add a few formats (still LGPL). The GPL build would make the whole app GPL.
+- [MPVKit](https://github.com/mpvkit/MPVKit) packages them for Apple platforms. ReWatch uses its LGPL build, with FFmpeg rebuilt to add a few formats and leave out networking, encoders and muxers (still LGPL). The GPL build would make the whole app GPL.
 
 ## Licence
 

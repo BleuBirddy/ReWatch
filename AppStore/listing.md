@@ -1,8 +1,18 @@
 # ReWatch: App Store listing text
 
-**Status: submitted for App Review on December 6, 2026** (version 0.1.0).
-Waiting on Apple. If they ask for changes, note what they said and what was
-changed here.
+**Status: sent back by App Review on December 7, 2026; not yet resubmitted.**
+
+- 2026-12-06: version 0.1.0 (build 1) submitted.
+- 2026-12-07: rejected under guideline 5.6 (Developer Code of Conduct):
+  "the app contains features that appear to have been intentionally hidden
+  during the review process". Apple did not say which feature.
+- What was changed in answer: FFmpeg rebuilt with no networking (only the
+  `file` protocol), no encoders, no muxers and no HLS/DASH/RTSP readers;
+  the TLS libraries are no longer in the app; `.m3u` playlists are no
+  longer opened. The review notes below now list every feature. The reply
+  to send Apple is in `reply-to-app-review.md`.
+- Still to do: send the reply, upload a new build (build number 2), paste
+  the new review notes, resubmit.
 
 Paste these into App Store Connect. The character limits in brackets are
 from memory, not checked against Apple's page today: App Store Connect
@@ -83,21 +93,64 @@ media player: it shows only the user's own files.
 
 ## Notes for App Review
 
-ReWatch plays media files the user already has. It has no account, no
-sign-in, no purchases and no network features of its own.
+ReWatch is a player for media files the user already has. It has no
+account, no sign-in, no purchases, no ads, no analytics, and no remote
+configuration: nothing in the app changes after review, and nothing is
+switched on by date, region or server. The app makes no network
+connections. Its media library (FFmpeg) is built with networking turned
+off and can only read local files, so it cannot stream, and it is built
+without encoders, so it cannot record or convert.
 
-To try it:
+The full source code is public: https://github.com/BleuBirddy/ReWatch
+
+EVERY FEATURE IN THE APP
+
+Main screen (four buttons at the top):
+1. Folder button (Open): pick a video or audio file from Files. It plays
+   from where it is; nothing is copied.
+2. Tray-and-arrow button (Import): copies a file into the app. It is then
+   listed under "On This Device" and plays without the original.
+3. Palette button: three colour themes (ReWatch, Dark, Warm).
+4. Info button: privacy statement, a link to the privacy policy, and the
+   open-source licences of the libraries used.
+
+Lists on the main screen:
+- "On This Device": imported files. Swipe left (or long-press) to delete
+  one; the app asks first.
+- "Recent": files opened before, as shortcuts (not copies). Swipe left
+  (or long-press) to remove one from the list; the file itself is not
+  touched. Swipe right (or long-press) for "Save to This Device", which
+  imports that file.
+- Files can also be opened from the Files app or the share sheet with
+  "Open in ReWatch".
+
+Player screen (tap the screen to show or hide the controls):
+- Play/pause, back 10 seconds, forward 10 seconds, seek bar.
+- Audio track button and subtitle track button: switch to the next track
+  in files that have several.
+- X closes the player. The position is saved, and the file resumes there
+  next time. A file watched to the end starts from the beginning.
+- Audio files keep playing with the screen locked (this is why the app
+  declares the audio background mode).
+
+Controls with no visible button (hardware keyboard and Mac only):
+- Space: play/pause. Left/right arrows: back/forward 10 seconds.
+  Esc: close the player.
+These are the same actions as the on-screen buttons. They are wired to
+invisible buttons only so that a keyboard can trigger them.
+
+Mac: each file opens in its own window. File > Open (Cmd-O) and
+File > Import (Shift-Cmd-I) do the same as the Open and Import buttons.
+A file can also be dragged onto the window to play it.
+
+That is the whole app. There are no other screens, gestures, settings,
+URL schemes or developer menus in the App Store build.
+
+TO TRY IT
 1. Save any video or audio file to the Files app (an MP4 or MP3 is fine).
-2. Open ReWatch and tap the folder button (Open), then pick the file.
-   It starts playing. Tap the screen to show or hide the controls.
-3. Close the player with the X. The file is now listed under Recent.
-4. The tray-and-arrow button (Import) keeps a copy in the app, listed
-   under On This Device.
-5. The palette button switches between three colour themes.
-6. The info button shows the open-source licences of the libraries used.
-
-Background audio: the app declares the audio background mode so music
-files keep playing when the screen locks.
+2. Open ReWatch, tap the folder button and pick the file. It plays.
+3. Close it with the X. The file is now under Recent; open it again and
+   it resumes where you stopped.
 
 The films in the screenshots and previews are "Big Buck Bunny" and the
 "Sintel" trailer, (c) Blender Foundation, licensed Creative Commons

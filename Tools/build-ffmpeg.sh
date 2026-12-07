@@ -6,8 +6,14 @@
 # decoders, so standalone .dts, .thd (Dolby TrueHD), .wv (WavPack) and .mxf
 # files, and Theora video, don't play. This script runs MPVKit's own build
 # scripts at the exact MPVKit version ReWatch uses, with
-# Tools/ffmpeg/mpvkit-extra-formats.patch applied, which only adds those
-# parts to FFmpeg's configure options.
+# Tools/ffmpeg/mpvkit-extra-formats.patch applied, which adds those parts to
+# FFmpeg's configure options.
+#
+# The same patch also leaves out what a local-file player never uses: all
+# networking (only the "file" protocol is built), every encoder and muxer,
+# and the streaming readers (HLS, DASH, RTSP). ReWatch never called that
+# code, but App Review can see it inside the app and can't tell that it is
+# unused, so it is simply not built (added 2026-12-07).
 #
 # Licence: everything added is FFmpeg's own LGPL code. The build does not
 # pass --enable-gpl, so the app stays LGPL-compatible.
